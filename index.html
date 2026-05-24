@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentDealDesk</title>
+  <style>
+    :root {
+      --bg: #080A0E;
+      --surf: #101216;
+      --surf-2: #131821;
+      --surf-3: #0d1117;
+      --primary: #0EA5E9;
+      --primary-soft: rgba(14, 165, 233, 0.16);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --border: rgba(255,255,255,0.08);
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --info: #3B82F6;
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, monospace;
+      --ui: Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--ui);
+      background: radial-gradient(circle at top right, rgba(14,165,233,0.08), transparent 22%), var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      height: 100vh;
+      width: 100%;
+    }
+
+    .sidebar {
+      background: linear-gradient(180deg, #0b0e13 0%, #0d1219 100%);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand {
+      padding: 24px 20px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(14,165,233,0.25), rgba(59,130,246,0.14));
+      color: var(--primary);
+      font-weight: 800;
+      margin-bottom: 12px;
+      box-shadow: inset 0 0 0 1px rgba(14,165,233,0.2);
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      margin: 0 0 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .nav {
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow: auto;
+    }
+
+    .nav-button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: transparent;
+      color: var(--muted);
+      border: 0;
+      padding: 12px 12px 12px 14px;
+      border-left: 3px solid transparent;
+      border-radius: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .nav-button:hover,
+    .nav-button:focus-visible {
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      outline: none;
+    }
+
+    .nav-button.active {
+      background: rgba(14,165,233,0.10);
+      color: var(--text);
+      border-left-color: var(--primary);
+      box-shadow: inset 0 0 0 1px rgba(14,165,233,0.08);
+    }
+
+    .nav-icon {
+      width: 18px;
+      text-align: center;
+      opacity: 0.8;
+      flex: 0 0 18px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 18px 16px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .status-card {
+      background: var(--surf);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .status-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 0 0 rgba(14,165,233,0.65);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(14,165,233,0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(14,165,233,0); }
+      100% { box-shadow: 0 0 0 0 rgba(14,165,233,0); }
+    }
+
+    .agent-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .agent-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .agent-row span:last-child {
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 24px 32px 16px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    }
+
+    .headline h2 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+
+    .headline p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      max-width: 760px;
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .chip, .control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surf);
+      color: var(--text);
+      padding: 0 12px;
+      white-space: nowrap;
+    }
+
+    .control select {
+      background: transparent;
+      color: var(--text);
+      border: 0;
+      outline: none;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--primary), #0284c7);
+      color: white;
+      border: 0;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 12px 24px rgba(14,165,233,0.2);
+    }
+
+    .primary-btn:hover,
+    .primary-btn:focus-visible {
+      filter: brightness(1.05);
+      outline: none;
+    }
+
+    .content {
+      overflow: auto;
+      padding: 24px 32px 32px;
+    }
+
+    .page {
+      display: none;
+      gap: 20px;
+    }
+
+    .page.active {
+      display: grid;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .metric-label {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .metric-value {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .metric-delta {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .metric-delta strong.success { color: var(--success); }
+    .metric-delta strong.warning { color: var(--warning); }
+    .metric-delta strong.danger { color: var(--danger); }
+    .metric-delta strong.info { color: var(--primary); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+    }
+
+    .grid-2-even {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card-head h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .card-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .badge.success { background: rgba(16,185,129,0.16); color: var(--success); }
+    .badge.warning { background: rgba(245,158,11,0.16); color: var(--warning); }
+    .badge.danger { background: rgba(239,68,68,0.16); color: var(--danger); }
+    .badge.info { background: rgba(59,130,246,0.16); color: #7dd3fc; }
+    .badge.primary { background: rgba(14,165,233,0.14); color: var(--primary); }
+
+    .kanban {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .kanban-column {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      min-height: 420px;
+    }
+
+    .kanban-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kanban-head h4 {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .kanban-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .deal-card {
+      background: linear-gradient(180deg, rgba(16,18,22,0.98), rgba(19,24,33,0.98));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .deal-card h5 {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .subtle {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .deal-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .progress {
+      height: 8px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress > span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), #38bdf8);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0 0 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 13px;
+      vertical-align: top;
+    }
+
+    tbody tr:hover {
+      background: rgba(255,255,255,0.015);
+    }
+
+    .mono {
+      font-family: var(--mono);
+    }
+
+    .table-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 240px;
+      background: var(--surf);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 12px;
+      height: 40px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      outline: none;
+    }
+
+    .insight-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .insight {
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+    }
+
+    .insight strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .chart-wrap {
+      display: grid;
+      gap: 16px;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0));
+    }
+
+    .list-tight {
+      display: grid;
+      gap: 10px;
+    }
+
+    .timeline-item, .contract-item, .proposal-item {
+      display: grid;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .split-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .revenue-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 12px;
+    }
+
+    .mini-stat {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .mini-stat p {
+      margin: 0;
+    }
+
+    .mini-stat p:first-child {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .mini-stat strong {
+      font-size: 22px;
+      display: block;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 1200px) {
+      .metrics-grid,
+      .kanban,
+      .grid-2,
+      .grid-2-even,
+      .revenue-grid,
+      .kpi-strip {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      body { overflow: auto; }
+      .app {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: 100vh;
+      }
+      .sidebar {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+      }
+      .nav {
+        flex-direction: row;
+        overflow: auto;
+      }
+      .nav-button {
+        min-width: 190px;
+      }
+      .main {
+        overflow: visible;
+      }
+      .content {
+        overflow: visible;
+      }
+      .metrics-grid,
+      .kanban,
+      .grid-2,
+      .grid-2-even,
+      .revenue-grid,
+      .kpi-strip {
+        grid-template-columns: 1fr;
+      }
+      .topbar {
+        padding: 18px 20px 14px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .content {
+        padding: 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-mark">AD</div>
+        <h1>AgentDealDesk</h1>
+        <p>CRM and deal execution system for autonomous BD and sales agents.</p>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-button active" data-page="pipeline"><span class="nav-icon">◫</span><span>Deal Pipeline</span></button>
+        <button class="nav-button" data-page="leads"><span class="nav-icon">◎</span><span>Lead Registry</span></button>
+        <button class="nav-button" data-page="proposals"><span class="nav-icon">▣</span><span>Proposal Board</span></button>
+        <button class="nav-button" data-page="contracts"><span class="nav-icon">▤</span><span>Contract Manager</span></button>
+        <button class="nav-button" data-page="revenue"><span class="nav-icon">◌</span><span>Revenue Analytics</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-card">
+          <div class="status-head">
+            <span>Agent network</span>
+            <span class="pulse" aria-hidden="true"></span>
+          </div>
+          <div class="split-row">
+            <strong>7 active agents</strong>
+            <span class="small mono">18M tokens/day</span>
+          </div>
+          <div class="agent-list">
+            <div class="agent-row"><span>Lead Scout</span><span>healthy</span></div>
+            <div class="agent-row"><span>Proposal Generator</span><span>healthy</span></div>
+            <div class="agent-row"><span>Negotiation Agent</span><span>syncing</span></div>
+            <div class="agent-row"><span>Contract Manager</span><span>healthy</span></div>
+            <div class="agent-row"><span>Payment Processor</span><span>healthy</span></div>
+            <div class="agent-row"><span>Relationship Tracker</span><span>healthy</span></div>
+            <div class="agent-row"><span>Pipeline Analyst</span><span>healthy</span></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="headline">
+          <h2 id="page-title">Deal Pipeline</h2>
+          <p id="page-subtitle">Track live opportunities across discovery, negotiation, contracting, and activation with agent-driven insights and execution confidence.</p>
+        </div>
+        <div class="topbar-meta">
+          <div class="chip"><span>Uptime</span><strong>99.82%</strong></div>
+          <div class="chip"><span>Refresh</span><strong id="refreshTime">just now</strong></div>
+          <label class="control">Window
+            <select id="timeWindow" aria-label="Select analytics time window">
+              <option>7 days</option>
+              <option selected>30 days</option>
+              <option>90 days</option>
+            </select>
+          </label>
+          <button class="primary-btn" id="refreshBtn">Refresh intelligence</button>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="page active" id="page-pipeline">
+          <div class="metrics-grid">
+            <article class="card">
+              <p class="metric-label">Open pipeline</p>
+              <p class="metric-value">$12.4M</p>
+              <div class="metric-delta"><strong class="success">+18.2%</strong><span>vs prior 30d</span></div>
+            </article>
+            <article class="card">
+              <p class="metric-label">Avg. cycle time</p>
+              <p class="metric-value">19 days</p>
+              <div class="metric-delta"><strong class="info">-3.4d</strong><span>automation impact</span></div>
+            </article>
+            <article class="card">
+              <p class="metric-label">Qualified deals</p>
+              <p class="metric-value">42</p>
+              <div class="metric-delta"><strong class="success">31 agent-scored</strong><span>confidence &gt; 80%</span></div>
+            </article>
+            <article class="card">
+              <p class="metric-label">Win probability</p>
+              <p class="metric-value">64%</p>
+              <div class="metric-delta"><strong class="warning">3 high-risk</strong><span>need human review</span></div>
+            </article>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Live deal pipeline</h3>
+                <p>Autonomous BD agents route opportunities into stage-specific queues and continuously update next actions, ownership context, and expected contract value.</p>
+              </div>
+              <span class="badge primary">Real-time</span>
+            </div>
+            <div class="kanban" aria-label="Deal pipeline kanban board">
+              <section class="kanban-column">
+                <div class="kanban-head"><h4>Discovery</h4><span class="badge info">11 deals</span></div>
+                <div class="kanban-stack">
+                  <div class="deal-card">
+                    <h5>Axiom Rollup Labs</h5>
+                    <div class="subtle">Lead Scout flagged protocol expansion budget and partner demand for wallet-native onboarding.</div>
+                    <div class="deal-meta"><span>Value $180k</span><span>Owner Scout-1</span></div>
+                    <div class="progress"><span style="width:32%"></span></div>
+                    <div class="split-row"><span class="badge info">new</span><span class="small">Next: warm intro</span></div>
+                  </div>
+                  <div class="deal-card">
+                    <h5>Mirage DeFi</h5>
+                    <div class="subtle">Cross-chain treasury ops stack evaluating autonomous payment routing and settlement analytics.</div>
+                    <div class="deal-meta"><span>Value $240k</span><span>Owner Scout-2</span></div>
+                    <div class="progress"><span style="width:28%"></span></div>
+                    <div class="split-row"><span class="badge warning">watch</span><span class="small">Needs chain fit</span></div>
+                  </div>
+                  <div class="deal-card">
+                    <h5>Signal Mesh DAO</h5>
+                    <div class="subtle">Community-owned data network seeking agent-led sponsor sales motion before next governance epoch.</div>
+                    <div class="deal-meta"><span>Value $92k</span><span>Owner Scout-3</span></div>
+                    <div class="progress"><span style="width:41%"></span></div>
+                    <div class="split-row"><span class="badge success">qualified</span><span class="small">2 champions mapped</span></div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="kanban-column">
+                <div class="kanban-head"><h4>Qualification</h4><span class="badge primary">14 deals</span></div>
+                <div class="kanban-stack">
+                  <div class="deal-card">
+                    <h5>Orbit Wallet</h5>
+                    <div class="subtle">Relationship Tracker identified strong expansion path via embedded proposal automation and support SLAs.</div>
+                    <div class="deal-meta"><span>Value $410k</span><span>Owner Rel-6</span></div>
+                    <div class="progress"><span style="width:57%"></span></div>
+                    <div class="split-row"><span class="badge success">hot</span><span class="small">Demo set Tue 14:00 UTC</span></div>
+                  </div>
+                  <div class="deal-card">
+                    <h5>Vertex Perps</h5>
+                    <div class="subtle">Negotiation Agent recommends volume-based pricing with L2 settlement clause after technical due diligence.</div>
+                    <div class="deal-meta"><span>Value $620k</span><span>Owner Neg-3</span></div>
+                    <div class="progress"><span style="width:61%"></span></div>
+                    <div class="split-row"><span class="badge info">proposal soon</span><span class="small">Risk score 0.22</span></div>
+                  </div>
+                  <div class="deal-card">
+                    <h5>Helio Validator Co.</h5>
+                    <div class="subtle">Pipeline Analyst surfaced above-average token ops intensity; likely multi-workstream expansion across 2 chains.</div>
+                    <div class="deal-meta"><span>Value $355k</span><span>Owner Analyst-7</span></div>
+                    <div class="progress"><span style="width:52%"></span></div>
+                    <div class="split-row"><span class="badge primary">scored 88</span><span class="small">Budget confirmed</span></div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="kanban-column">
+                <div class="kanban-head"><h4>Proposal</h4><span class="badge warning">9 deals</span></div>
+                <div class="kanban-stack">
+                  <div class="deal-card">
+                    <h5>Nova Lend</h5>
+                    <div class="subtle">Proposal Generator assembled 3-tier commercial package with on-chain revenue share and governance reporting.</div>
+                    <div class="deal-meta"><span>Value $910k</span><span>Owner Prop-2</span></div>
+                    <div class="progress"><span style="width:74%"></span></div>
+                    <div class="split-row"><span class="badge success">sent</span><span class="small">Awaiting CFO review</span></div>
+                  </div>
+                  <div class="deal-card">
+                    <h5>Prism Infrastructure</h5>
+                    <div class="subtle">Enterprise package includes white-glove migration, private model routing, and delegated wallet policies.</div>
+                    <div class="deal-meta"><span>Value $1.4M</span><span>Owner Prop-1</span></div>
+                    <div class="progress"><span style="width:79%"></span></div>
+                    <div class="split-row"><span class="badge warning">redlines</span><span class="small">Legal SLA 48h</span></div>
+                  </div>
+                  <div class="deal-card">
+                    <h5>RunePay</h5>
+                    <div class="subtle">Usage-based plan revised after procurement pushback; autonomous counter-offer prepared with capped overages.</div>
+                    <div class="deal-meta"><span>Value $280k</span><span>Owner Neg-3</span></div>
+                    <div class="progress"><span style="width:69%"></span></div>
+                    <div class="split-row"><span class="badge info">counter ready</span><span class="small">Needs approval</span></div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="kanban-column">
+                <div class="kanban-head"><h4>Contracting</h4><span class="badge success">8 deals</span></div>
+                <div class="kanban-stack">
+                  <div class="deal-card">
+                    <h5>Atlas Bridge</h5>
+                    <div class="subtle">Contract Manager closed security schedule redlines; signature sequence is queued with delegated wallet verification.</div>
+                    <div class="deal-meta"><span>Value $1.1M</span><span>Owner Contract-4</span></div>
+                    <div class="progress"><span style="width:92%"></span></div>
+                    <div class="split-row"><span class="badge success">signing</span><span class="small">ETA 1.2 days</span></div>
+                  </div>
+                  <div class="deal-card">
+                    <h5>Seablock Markets</h5>
+                    <div class="subtle">Payment Processor validated invoice chain routing and milestone payout instructions for mainnet launch.</div>
+                    <div class="deal-meta"><span>Value $670k</span><span>Owner Pay-5</span></div>
+                    <div class="progress"><span style="width:87%"></span></div>
+                    <div class="split-row"><span class="badge primary">billing mapped</span><span class="small">MSA approved</span></div>
+                  </div>
+                  <div class="deal-card">
+                    <h5>Argent Compute</h5>
+                    <div class="subtle">Agent wallet permissions drafted for autonomous upsell triggers and support incident escalation.</div>
+                    <div class="deal-meta"><span>Value $530k</span><span>Owner Contract-4</span></div>
+                    <div class="progress"><span style="width:84%"></span></div>
+                    <div class="split-row"><span class="badge warning">pending signatory</span><span class="small">1 blocker</span></div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Priority pipeline table</h3>
+                  <p>High-value opportunities with near-term milestones, weighted value, and latest agent action plan.</p>
+                </div>
+                <span class="badge info">Top 6 deals</span>
+              </div>
+              <table aria-label="Priority pipeline deals table">
+                <thead>
+                  <tr>
+                    <th>Account</th>
+                    <th>Stage</th>
+                    <th>Value</th>
+                    <th>Win %</th>
+                    <th>Latest agent action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Prism Infrastructure</strong><div class="small">Enterprise infra orchestration</div></td>
+                    <td><span class="badge warning">proposal</span></td>
+                    <td class="mono">$1.40M</td>
+                    <td class="mono">72%</td>
+                    <td>Proposal Generator updated private deployment appendix and pricing rationale.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Atlas Bridge</strong><div class="small">Bridge monitoring + settlement ops</div></td>
+                    <td><span class="badge success">contracting</span></td>
+                    <td class="mono">$1.10M</td>
+                    <td class="mono">93%</td>
+                    <td>Contract Manager routed signature packet after final security clause approval.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Nova Lend</strong><div class="small">Lending protocol automation suite</div></td>
+                    <td><span class="badge primary">proposal sent</span></td>
+                    <td class="mono">$910k</td>
+                    <td class="mono">78%</td>
+                    <td>Negotiation Agent proposed governance reporting add-on to accelerate approval.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Vertex Perps</strong><div class="small">Perps desk operating model</div></td>
+                    <td><span class="badge info">qualification</span></td>
+                    <td class="mono">$620k</td>
+                    <td class="mono">66%</td>
+                    <td>Prepared technical fit summary across EVM chains + Solana settlement route.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Seablock Markets</strong><div class="small">Market maker treasury workflows</div></td>
+                    <td><span class="badge success">contracting</span></td>
+                    <td class="mono">$670k</td>
+                    <td class="mono">88%</td>
+                    <td>Payment Processor synced billing milestones with delegated payment wallet.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Orbit Wallet</strong><div class="small">Embedded wallet growth ops</div></td>
+                    <td><span class="badge primary">qualified</span></td>
+                    <td class="mono">$410k</td>
+                    <td class="mono">70%</td>
+                    <td>Relationship Tracker confirmed sponsor and executive technical buyer alignment.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Agent insights</h3>
+                  <p>System-detected revenue opportunities, blockers, and workflow interventions generated by the seven-agent topology.</p>
+                </div>
+                <span class="badge success">5 new signals</span>
+              </div>
+              <div class="insight-list">
+                <div class="insight">
+                  <strong>Expansion cluster emerging in validator segment</strong>
+                  Pipeline Analyst detected a 26% uplift in validator-related demand tied to automated treasury reporting and payment operations.
+                </div>
+                <div class="insight">
+                  <strong>Negotiation velocity above baseline</strong>
+                  Average proposal-to-redline interval dropped from 5.8 days to 3.1 days after counter-offer automation on 9 active deals.
+                </div>
+                <div class="insight">
+                  <strong>Contract risk localized</strong>
+                  Three contracts share the same procurement blocker: delegated wallet authority wording for autonomous execution rights.
+                </div>
+                <div class="insight">
+                  <strong>Lead Scout uncovered underpriced segment</strong>
+                  Wallet and onramp operators show high urgency with lower CAC; recommended outbound expansion into LATAM and SEA targets.
+                </div>
+                <div class="insight">
+                  <strong>Token cost remains within grant-aligned targets</strong>
+                  Current average cost per operation is modeled at $0.0087, below the stated sub-$0.01 target threshold.
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="page" id="page-leads">
+          <div class="metrics-grid">
+            <article class="card">
+              <p class="metric-label">Total leads tracked</p>
+              <p class="metric-value">286</p>
+              <div class="metric-delta"><strong class="success">+47</strong><span>added this month</span></div>
+            </article>
+            <article class="card">
+              <p class="metric-label">MQL to SQL</p>
+              <p class="metric-value">38%</p>
+              <div class="metric-delta"><strong class="success">+6.2 pts</strong><span>agent scoring improved</span></div>
+            </article>
+            <article class="card">
+              <p class="metric-label">Avg lead score</p>
+              <p class="metric-value">71.4</p>
+              <div class="metric-delta"><strong class="info">42 above 85</strong><span>priority pool</span></div>
+            </article>
+            <article class="card">
+              <p class="metric-label">Response SLA</p>
+              <p class="metric-value">2.7 hrs</p>
+              <div class="metric-delta"><strong class="success">89% within target</strong><span>autonomous first touch</span></div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="table-controls">
+              <div>
+                <h3 style="margin:0">Lead registry</h3>
+                <p class="small" style="margin:6px 0 0">Real-time prospect list spanning Web3 developers, DeFi operators, crypto-native organizations, and AI agent builders.</p>
+              </div>
+              <div class="split-row">
+                <label class="search-box" aria-label="Search leads">
+                  <span>⌕</span>
+                  <input id="leadSearch" type="search" placeholder="Search account, vertical, chain, champion..." />
+                </label>
+                <span class="badge primary" id="leadCountBadge">12 visible</span>
+              </div>
+            </div>
+            <table aria-label="Lead registry table">
+              <thead>
+                <tr>
+                  <th>Account</th>
+                  <th>Vertical</th>
+                  <th>Region</th>
+                  <th>Chain focus</th>
+                  <th>Score</th>
+                  <th>Status</th>
+                  <th>Champion</th>
+                  <th>Next step</th>
+                </tr>
+              </thead>
+              <tbody id="leadTableBody">
+                <tr data-search="axiom rollup labs infra north america evm 91 engaged maya ross technical workshop">
+                  <td><strong>Axiom Rollup Labs</strong><div class="small">L2 infra tooling</div></td>
+                  <td>Infrastructure</td>
+                  <td>North America</td>
+                  <td>EVM</td>
+                  <td class="mono">91</td>
+                  <td><span class="badge success">engaged</span></td>
+                  <td>Maya Ross</td>
+                  <td>Technical workshop on delegated wallet design</td>
+                </tr>
+                <tr data-search="mirage defi treasury europe multi-chain 74 discovery dan ivo segment fit review">
+                  <td><strong>Mirage DeFi</strong><div class="small">Treasury automation</div></td>
+                  <td>DeFi</td>
+                  <td>Europe</td>
+                  <td>Multi-chain</td>
+                  <td class="mono">74</td>
+                  <td><span class="badge info">discovery</span></td>
+                  <td>Dan Ivo</td>
+                  <td>Validate treasury workflow complexity</td>
+                </tr>
+                <tr data-search="signal mesh dao media apac solana 83 qualified reese nolan proposal scoping">
+                  <td><strong>Signal Mesh DAO</strong><div class="small">Creator / data network</div></td>
+                  <td>DAO</td>
+                  <td>APAC</td>
+                  <td>Solana</td>
+                  <td class="mono">83</td>
+                  <td><span class="badge success">qualified</span></td>
+                  <td>Reese Nolan</td>
+                  <td>Scope sponsor sales automation package</td>
+                </tr>
+                <tr data-search="orbit wallet wallets north america evm 89 pilot lena cho executive demo">
+                  <td><strong>Orbit Wallet</strong><div class="small">Embedded wallet infra</div></td>
+                  <td>Wallets</td>
+                  <td>North America</td>
+                  <td>EVM</td>
+                  <td class="mono">89</td>
+                  <td><span class="badge primary">pilot</span></td>
+                  <td>Lena Cho</td>
+                  <td>Executive demo with growth and ops leaders</td>
+                </tr>
+                <tr data-search="vertex perps trading europe evm 86 engaged omar vale solution review">
+                  <td><strong>Vertex Perps</strong><div class="small">Derivatives exchange</div></td>
+                  <td>Trading</td>
+                  <td>Europe</td>
+                  <td>EVM</td>
+                  <td class="mono">86</td>
+                  <td><span class="badge success">engaged</span></td>
+                  <td>Omar Vale</td>
+                  <td>Share solution fit memo and pricing ranges</td>
+                </tr>
+                <tr data-search="helio validator co validator latam multi-chain 88 qualified tessa ibar budget confirmation">
+                  <td><strong>Helio Validator Co.</strong><div class="small">Validator ops</div></td>
+                  <td>Validators</td>
+                  <td>LATAM</td>
+                  <td>Multi-chain</td>
+                  <td class="mono">88</td>
+                  <td><span class="badge success">qualified</span></td>
+                  <td>Tessa Ibar</td>
+                  <td>Confirm regional ops budget and security review</td>
+                </tr>
+                <tr data-search="nova lend defi north america evm 95 proposal ina brooks governance package sent">
+                  <td><strong>Nova Lend</strong><div class="small">Lending protocol</div></td>
+                  <td>DeFi</td>
+                  <td>North America</td>
+                  <td>EVM</td>
+                  <td class="mono">95</td>
+                  <td><span class="badge warning">proposal</span></td>
+                  <td>Ina Brooks</td>
+                  <td>Await governance committee package review</td>
+                </tr>
+                <tr data-search="prism infrastructure infra middle east multi-chain 93 redlines samir faez legal redlines">
+                  <td><strong>Prism Infrastructure</strong><div class="small">Enterprise node services</div></td>
+                  <td>Infrastructure</td>
+                  <td>Middle East</td>
+                  <td>Multi-chain</td>
+                  <td class="mono">93</td>
+                  <td><span class="badge warning">redlines</span></td>
+                  <td>Samir Faez</td>
+                  <td>Resolve data residency and wallet authority clauses</td>
+                </tr>
+                <tr data-search="runepay payments apac solana 79 negotiation jules park counter offer">
+                  <td><strong>RunePay</strong><div class="small">Stablecoin payments</div></td>
+                  <td>Payments</td>
+                  <td>APAC</td>
+                  <td>Solana</td>
+                  <td class="mono">79</td>
+                  <td><span class="badge info">negotiation</span></td>
+                  <td>Jules Park</td>
+                  <td>Counter usage cap and support SLA request</td>
+                </tr>
+                <tr data-search="atlas bridge infrastructure europe evm 97 contracting marina ilic signatures">
+                  <td><strong>Atlas Bridge</strong><div class="small">Cross-chain bridge infra</div></td>
+                  <td>Infrastructure</td>
+                  <td>Europe</td>
+                  <td>EVM</td>
+                  <td class="mono">97</td>
+                  <td><span class="badge success">contracting</span></td>
+                  <td>Marina Ilic</td>
+                  <td>Collect final signatures and launch checklist</td>
+                </tr>
+                <tr data-search="seablock markets trading north america multi-chain 90 procurement neal cruz invoice routing">
+                  <td><strong>Seablock Markets</strong><div class="small">Market maker workflows</div></td>
+                  <td>Trading</td>
+                  <td>North America</td>
+                  <td>Multi-chain</td>
+                  <td class="mono">90</td>
+                  <td><span class="badge primary">procurement</span></td>
+                  <td>Neal Cruz</td>
+                  <td>Validate billing routing and entity setup</td>
+                </tr>
+                <tr data-search="argent compute ai europe multi-chain 84 security review mara king signatory follow-up">
+                  <td><strong>Argent Compute</strong><div class="small">AI compute marketplace</div></td>
+                  <td>AI agents</td>
+                  <td>Europe</td>
+                  <td>Multi-chain</td>
+                  <td class="mono">84</td>
+                  <td><span class="badge warning">security</span></td>
+                  <td>Mara King</td>
+                  <td>Follow up on signatory assignment and DPA review</td>
+                </tr>
+              </tbody>
+            </table>
+          </article>
+
+          <div class="grid-2-even">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Lead source mix</h3>
+                  <p>Autonomous sourcing channels ranked by conversion efficiency and expected revenue contribution.</p>
+                </div>
+                <span class="badge info">Last 30 days</span>
+              </div>
+              <div class="list-tight">
+                <div class="split-row"><strong>Warm network referrals</strong><span class="mono">31 leads / 52% SQL</span></div>
+                <div class="split-row"><strong>On-chain behavior scoring</strong><span class="mono">44 leads / 41% SQL</span></div>
+                <div class="split-row"><strong>Agent-led outbound</strong><span class="mono">98 leads / 34% SQL</span></div>
+                <div class="split-row"><strong>Conference + community capture</strong><span class="mono">59 leads / 29% SQL</span></div>
+                <div class="split-row"><strong>Inbound product interest</strong><span class="mono">54 leads / 48% SQL</span></div>
+              </div>
+            </article>
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Registry intelligence</h3>
+                  <p>Signals generated by Lead Scout and Relationship Tracker from prospect activity and stakeholder response patterns.</p>
+                </div>
+                <span class="badge success">Auto-ranked</span>
+              </div>
+              <div class="insight-list">
+                <div class="insight"><strong>Wallet segment accelerating</strong> Conversion odds for wallet infrastructure leads rose 19% after workflow-specific messaging experiments.</div>
+                <div class="insight"><strong>Solana-native buyers need procurement support</strong> Deals close faster when invoice and legal templates are introduced before pricing discussions.</div>
+                <div class="insight"><strong>AI agent builders over-index on extensibility</strong> Open architecture and token accounting transparency remain top response drivers.</div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="page" id="page-proposals">
+          <div class="metrics-grid">
+            <article class="card">
+              <p class="metric-label">Draft proposals</p>
+              <p class="metric-value">17</p>
+              <div class="metric-delta"><strong class="info">6 generated today</strong><span>by Proposal Agent</span></div>
+            </article>
+            <article class="card">
+              <p class="metric-label">Sent this month</p>
+              <p class="metric-value">29</p>
+              <div class="metric-delta"><strong class="success">+11%</strong><span>vs prior period</span></div>
+            </article>
+            <article class="card">
+              <p class="metric-label">Acceptance rate</p>
+              <p class="metric-value">44%</p>
+              <div class="metric-delta"><strong class="success">Top quartile</strong><span>for crypto SaaS</span></div>
+            </article>
+            <article class="card">
+              <p class="metric-label">Avg turnaround</p>
+              <p class="metric-value">7.8 hrs</p>
+              <div class="metric-delta"><strong class="info">-42%</strong><span>with automated drafting</span></div>
+            </article>
+          </div>
+
+          <div class="grid-2-even">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Proposal board</h3>
+                  <p>Commercial packages in flight with generated scopes, pricing architecture, and negotiation status.</p>
+                </div>
+                <span class="badge primary">29 active</span>
+              </div>
+              <div class="list-tight">
+                <div class="proposal-item">
+                  <div class="split-row"><strong>Nova Lend — Governance automation suite</strong><span class="badge success">sent</span></div>
+                  <div class="small">3-tier package with protocol ops automation, stakeholder reporting, and treasury alerting.</div>
+                  <div class="split-row"><span class="mono">ACV $910k</span><span class="mono">Confidence 78%</span></div>
+                </div>
+                <div class="proposal-item">
+                  <div class="split-row"><strong>Prism Infrastructure — Private orchestration deployment</strong><span class="badge warning">redlines</span></div>
+                  <div class="small">Dedicated environment, private model routing, enterprise support, and compliance addendum.</div>
+                  <div class="split-row"><span class="mono">ACV $1.40M</span><span class="mono">Confidence 72%</span></div>
+                </div>
+                <div class="proposal-item">
+                  <div class="split-row"><strong>RunePay — Usage-based revenue ops</strong><span class="badge info">counter ready</span></div>
+                  <div class="small">Capped overage model with milestone onboarding, Solana settlement support, and premium SLA.</div>
+                  <div class="split-row"><span class="mono">ACV $280k</span><span class="mono">Confidence 61%</span></div>
+                </div>
+                <div class="proposal-item">
+                  <div class="split-row"><strong>Vertex Perps — Cross-chain desk automation</strong><span class="badge primary">drafting</span></div>
+                  <div class="small">Hybrid fixed + volume pricing with execution monitoring and settlement anomaly detection.</div>
+                  <div class="split-row"><span class="mono">ACV $620k</span><span class="mono">Confidence 66%</span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Template performance</h3>
+                  <p>Proposal Generator tracks which commercial narrative and pricing structures produce faster agreement cycles.</p>
+                </div>
+                <span class="badge success">Learning loop active</span>
+              </div>
+              <table aria-label="Proposal template performance table">
+                <thead>
+                  <tr>
+                    <th>Template</th>
+                    <th>Use cases</th>
+                    <th>Close rate</th>
+                    <th>Avg redlines</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Usage + volume hybrid</td>
+                    <td>Exchanges, payment rails</td>
+                    <td class="mono">49%</td>
+                    <td class="mono">2.1</td>
+                  </tr>
+                  <tr>
+                    <td>Enterprise platform license</td>
+                    <td>Infra, wallets, AI builders</td>
+                    <td class="mono">42%</td>
+                    <td class="mono">3.7</td>
+                  </tr>
+                  <tr>
+                    <td>Revenue share + fixed base</td>
+                    <td>Protocols, DAOs</td>
+                    <td class="mono">46%</td>
+                    <td class="mono">2.9</td>
+                  </tr>
+                  <tr>
+                    <td>Pilot to expansion ladder</td>
+                    <td>Mid-market teams</td>
+                    <td class="mono">55%</td>
+                    <td class="mono">1.4</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="footer-note">Recommendation: default to pilot-to-expansion packaging for sub-$500k ACV opportunities, then escalate to enterprise license after proof of autonomous ROI.</div>
+            </article>
+          </div>
+
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Proposal generation timeline</h3>
+                  <p>Recent drafting and approval events coordinated between proposal, negotiation, and contract agents.</p>
+                </div>
+                <span class="badge info">Today</span>
+              </div>
+              <div class="list-tight">
+                <div class="timeline-item"><strong>09:10 UTC — Vertex Perps scope assembled</strong><span class="small">Proposal Generator merged discovery notes, pricing comps, and support package defaults.</span></div>
+                <div class="timeline-item"><strong>10:05 UTC — RunePay counter drafted</strong><span class="small">Negotiation Agent lowered variable cap exposure and preserved implementation margin.</span></div>
+                <div class="timeline-item"><strong>11:22 UTC — Nova Lend appendix updated</strong><span class="small">Governance reporting addendum added after committee follow-up.</span></div>
+                <div class="timeline-item"><strong>12:41 UTC — Prism redline summary published</strong><span class="small">Contract Manager flagged two clauses requiring executive sign-off.</span></div>
+              </div>
+            </article>
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Proposal board insights</h3>
+                  <p>Observed commercial patterns and recommendations to improve close speed without sacrificing unit economics.</p>
+                </div>
+                <span class="badge warning">Actionable</span>
+              </div>
+              <div class="insight-list">
+                <div class="insight"><strong>Support tiers matter in enterprise deals</strong> Deals above $750k are 24% more likely to progress when named escalation and launch support are explicit.</div>
+                <div class="insight"><strong>Overage anxiety is the top negotiation friction</strong> Introduce capped pricing language before legal review to reduce procurement escalations.</div>
+                <div class="insight"><strong>Web3 operators favor transparent token accounting</strong> Mentioning token/day usage and cost-per-operation improves trust with technical buyers.</div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="page" id="page-contracts">
+          <div class="metrics-grid">
+            <article class="card">
+              <p class="metric-label">Contracts in progress</p>
+              <p class="metric-value">13</p>
+              <div class="metric-delta"><strong class="warning">4 need legal review</strong><span>before signature</span></div>
+            </article>
+            <article class="card">
+              <p class="metric-label">Signature completion</p>
+              <p class="metric-value">81%</p>
+              <div class="metric-delta"><strong class="success">+9 pts</strong><span>vs last month</span></div>
+            </article>
+            <article class="card">
+              <p class="metric-label">Avg redline rounds</p>
+              <p class="metric-value">2.6</p>
+              <div class="metric-delta"><strong class="info">Below benchmark</strong><span>autonomous issue clustering</span></div>
+            </article>
+            <article class="card">
+              <p class="metric-label">Revenue awaiting signature</p>
+              <p class="metric-value">$3.7M</p>
+              <div class="metric-delta"><strong class="danger">$620k at risk</strong><span>due this week</span></div>
+            </article>
+          </div>
+
+          <div class="grid-2-even">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Contract queue</h3>
+                  <p>Stage-by-stage monitoring for legal review, signature orchestration, billing readiness, and delegated wallet permissions.</p>
+                </div>
+                <span class="badge success">13 active</span>
+              </div>
+              <div class="list-tight">
+                <div class="contract-item">
+                  <div class="split-row"><strong>Atlas Bridge — Master services agreement</strong><span class="badge success">signing</span></div>
+                  <div class="small">Final signatory packet distributed after security schedule alignment. Chain coverage: EVM, Base, Solana settlement view.</div>
+                  <div class="split-row"><span class="mono">Value $1.10M</span><span class="mono">ETA 1.2d</span></div>
+                </div>
+                <div class="contract-item">
+                  <div class="split-row"><strong>Seablock Markets — Procurement package</strong><span class="badge primary">billing mapped</span></div>
+                  <div class="small">Invoice routing, legal entity mapping, and milestone payment sequencing validated by Payment Processor.</div>
+                  <div class="split-row"><span class="mono">Value $670k</span><span class="mono">ETA 2.4d</span></div>
+                </div>
+                <div class="contract-item">
+                  <div class="split-row"><strong>Argent Compute — Data + wallet authority addendum</strong><span class="badge warning">pending signatory</span></div>
+                  <div class="small">DPA language accepted; delegated permission clause still with security and procurement stakeholders.</div>
+                  <div class="split-row"><span class="mono">Value $530k</span><span class="mono">ETA 4.1d</span></div>
+                </div>
+                <div class="contract-item">
+                  <div class="split-row"><strong>Prism Infrastructure — Enterprise private deployment</strong><span class="badge warning">legal review</span></div>
+                  <div class="small">Two remaining redlines: data residency and autonomous execution indemnity boundaries.</div>
+                  <div class="split-row"><span class="mono">Value $1.40M</span><span class="mono">ETA 5.0d</span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Clause heatmap</h3>
+                  <p>Contract Manager clusters repeated friction points across active negotiations to reduce review time.</p>
+                </div>
+                <span class="badge info">Top blockers</span>
+              </div>
+              <table aria-label="Contract clause heatmap">
+                <thead>
+                  <tr>
+                    <th>Clause area</th>
+                    <th>Mentions</th>
+                    <th>Risk</th>
+                    <th>Recommended response</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Delegated wallet authority</td>
+                    <td class="mono">7</td>
+                    <td><span class="badge warning">medium</span></td>
+                    <td>Attach bounded action policy and emergency revoke controls.</td>
+                  </tr>
+                  <tr>
+                    <td>Data residency / logs</td>
+                    <td class="mono">5</td>
+                    <td><span class="badge warning">medium</span></td>
+                    <td>Default to private deployment appendix and retention schedule.</td>
+                  </tr>
+                  <tr>
+                    <td>Token accounting transparency</td>
+                    <td class="mono">4</td>
+                    <td><span class="badge info">low</span></td>
+                    <td>Share grant-aligned unit economics and daily caps.</td>
+                  </tr>
+                  <tr>
+                    <td>Performance SLA wording</td>
+                    <td class="mono">3</td>
+                    <td><span class="badge danger">high</span></td>
+                    <td>Limit remedies to service credits tied to uptime thresholds.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </article>
+          </div>
+
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Signature timeline</h3>
+                  <p>Recent contract operations coordinated by Contract Manager and Payment Processor.</p>
+                </div>
+                <span class="badge primary">Live feed</span>
+              </div>
+              <div class="list-tight">
+                <div class="timeline-item"><strong>08:47 UTC — Atlas Bridge final packet released</strong><span class="small">Verified entity details, signer sequence, and support schedule attachment.</span></div>
+                <div class="timeline-item"><strong>09:56 UTC — Seablock billing route approved</strong><span class="small">Milestone invoice chain switched to USDC treasury path.</span></div>
+                <div class="timeline-item"><strong>11:18 UTC — Argent Compute DPA accepted</strong><span class="small">Remaining blocker is wallet permission authority paragraph.</span></div>
+                <div class="timeline-item"><strong>12:09 UTC — Prism legal escalation opened</strong><span class="small">Executive review requested for autonomous execution indemnity scope.</span></div>
+              </div>
+            </article>
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Manager recommendations</h3>
+                  <p>Contract-specific interventions most likely to unlock booked revenue before quarter close.</p>
+                </div>
+                <span class="badge success">Ranked by impact</span>
+              </div>
+              <div class="insight-list">
+                <div class="insight"><strong>Pre-approve wallet authority exhibit</strong> Standardizing bounded permissions could remove blockers from seven concurrent contract reviews.</div>
+                <div class="insight"><strong>Shift SLA negotiations earlier</strong> Introducing performance language during proposal review reduces late-stage legal friction.</div>
+                <div class="insight"><strong>Bundle billing and legal readiness</strong> Payment setup before signature lowers average time-to-activation by 2.3 days.</div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="page" id="page-revenue">
+          <div class="metrics-grid">
+            <article class="card">
+              <p class="metric-label">ARR influenced</p>
+              <p class="metric-value">$8.96M</p>
+              <div class="metric-delta"><strong class="success">+24.1%</strong><span>rolling 90d</span></div>
+            </article>
+            <article class="card">
+              <p class="metric-label">Closed-won this quarter</p>
+              <p class="metric-value">$3.48M</p>
+              <div class="metric-delta"><strong class="success">11 deals</strong><span>avg ACV $316k</span></div>
+            </article>
+            <article class="card">
+              <p class="metric-label">Forecast accuracy</p>
+              <p class="metric-value">92%</p>
+              <div class="metric-delta"><strong class="info">pipeline model stable</strong><span>weighted confidence</span></div>
+            </article>
+            <article class="card">
+              <p class="metric-label">Cost per operation</p>
+              <p class="metric-value">$0.0087</p>
+              <div class="metric-delta"><strong class="success">below target</strong><span>grant aligned</span></div>
+            </article>
+          </div>
+
+          <div class="revenue-grid">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Revenue trend</h3>
+                  <p>Monthly influenced revenue and closed-won performance across the last six reporting periods.</p>
+                </div>
+                <span class="badge primary">30-day window</span>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="revenueTrendChart" width="920" height="360" aria-label="Revenue trend chart" role="img"></canvas>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Revenue mix</h3>
+                  <p>Contribution by vertical for current active pipeline and closed book.</p>
+                </div>
+                <span class="badge info">Segment split</span>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="revenueMixChart" width="420" height="360" aria-label="Revenue mix donut chart" role="img"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <div class="grid-2-even">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Funnel conversion</h3>
+                  <p>Stage conversion and weighted pipeline progression driven by autonomous qualification and negotiation systems.</p>
+                </div>
+                <span class="badge success">Improving</span>
+              </div>
+              <canvas id="funnelChart" width="620" height="300" aria-label="Funnel conversion chart" role="img"></canvas>
+            </article>
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Revenue KPIs</h3>
+                  <p>Operational efficiency markers for BD automation, forecasting precision, and agent resource usage.</p>
+                </div>
+                <span class="badge warning">Quarter view</span>
+              </div>
+              <div class="kpi-strip">
+                <div class="mini-stat"><p>Lead-to-win</p><strong>12.8%</strong><span class="small">+1.9 pts QoQ</span></div>
+                <div class="mini-stat"><p>Proposal-to-close</p><strong>44%</strong><span class="small">Best segment: wallets</span></div>
+                <div class="mini-stat"><p>Activation lag</p><strong>3.6d</strong><span class="small">-1.1d from baseline</span></div>
+                <div class="mini-stat"><p>Gross retention</p><strong>97%</strong><span class="small">Expansion ops healthy</span></div>
+                <div class="mini-stat"><p>Weighted coverage</p><strong>3.4x</strong><span class="small">target for quarter</span></div>
+                <div class="mini-stat"><p>Token/day utilization</p><strong>18M</strong><span class="small">under policy cap</span></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Top revenue accounts</h3>
+                  <p>Highest projected annual contract value with weighted close confidence and activation readiness.</p>
+                </div>
+                <span class="badge primary">Ranked list</span>
+              </div>
+              <table aria-label="Top revenue accounts table">
+                <thead>
+                  <tr>
+                    <th>Account</th>
+                    <th>Projected ARR</th>
+                    <th>Stage</th>
+                    <th>Weighted value</th>
+                    <th>Activation readiness</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Prism Infrastructure</td>
+                    <td class="mono">$1.40M</td>
+                    <td><span class="badge warning">redlines</span></td>
+                    <td class="mono">$1.01M</td>
+                    <td>78%</td>
+                  </tr>
+                  <tr>
+                    <td>Atlas Bridge</td>
+                    <td class="mono">$1.10M</td>
+                    <td><span class="badge success">signing</span></td>
+                    <td class="mono">$1.02M</td>
+                    <td>94%</td>
+                  </tr>
+                  <tr>
+                    <td>Nova Lend</td>
+                    <td class="mono">$910k</td>
+                    <td><span class="badge primary">proposal sent</span></td>
+                    <td class="mono">$710k</td>
+                    <td>69%</td>
+                  </tr>
+                  <tr>
+                    <td>Seablock Markets</td>
+                    <td class="mono">$670k</td>
+                    <td><span class="badge success">contracting</span></td>
+                    <td class="mono">$590k</td>
+                    <td>88%</td>
+                  </tr>
+                  <tr>
+                    <td>Vertex Perps</td>
+                    <td class="mono">$620k</td>
+                    <td><span class="badge info">qualification</span></td>
+                    <td class="mono">$409k</td>
+                    <td>54%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </article>
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Analytics takeaways</h3>
+                  <p>Revenue Analytics summarizes the strongest monetization patterns and timing risks across the operating system.</p>
+                </div>
+                <span class="badge success">Auto-summary</span>
+              </div>
+              <div class="insight-list">
+                <div class="insight"><strong>Infrastructure remains the anchor segment</strong> It contributes the largest weighted pipeline and closes at above-average ACV despite longer legal cycles.</div>
+                <div class="insight"><strong>Wallets close fastest</strong> Short implementation windows and clear ROI language make wallet operators the most efficient growth segment.</div>
+                <div class="insight"><strong>Forecast quality is high</strong> The weighted forecast remains within 8% of realized close volume over the last two months.</div>
+                <div class="insight"><strong>Autonomous ops improve margin discipline</strong> Proposal and negotiation automation reduced discount leakage while accelerating cycle times.</div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const navButtons = Array.from(document.querySelectorAll('.nav-button'));
+    const pages = {
+      pipeline: document.getElementById('page-pipeline'),
+      leads: document.getElementById('page-leads'),
+      proposals: document.getElementById('page-proposals'),
+      contracts: document.getElementById('page-contracts'),
+      revenue: document.getElementById('page-revenue')
+    };
+
+    const pageMeta = {
+      pipeline: {
+        title: 'Deal Pipeline',
+        subtitle: 'Track live opportunities across discovery, negotiation, contracting, and activation with agent-driven insights and execution confidence.'
+      },
+      leads: {
+        title: 'Lead Registry',
+        subtitle: 'Review prospect coverage, quality scoring, chain focus, and next-step orchestration across the lead capture network.'
+      },
+      proposals: {
+        title: 'Proposal Board',
+        subtitle: 'Monitor generated commercial packages, draft velocity, negotiation outcomes, and acceptance trends in one operator view.'
+      },
+      contracts: {
+        title: 'Contract Manager',
+        subtitle: 'Coordinate redlines, signature sequencing, delegated wallet permissions, and billing readiness with legal-aware automation.'
+      },
+      revenue: {
+        title: 'Revenue Analytics',
+        subtitle: 'Analyze pipeline quality, closed-won output, conversion performance, and grant-aligned operating efficiency.'
+      }
+    };
+
+    const titleEl = document.getElementById('page-title');
+    const subtitleEl = document.getElementById('page-subtitle');
+
+    function activatePage(pageKey) {
+      navButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.page === pageKey));
+      Object.entries(pages).forEach(([key, el]) => el.classList.toggle('active', key === pageKey));
+      titleEl.textContent = pageMeta[pageKey].title;
+      subtitleEl.textContent = pageMeta[pageKey].subtitle;
+      if (pageKey === 'revenue') renderAllCharts();
+    }
+
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => activatePage(btn.dataset.page));
+    });
+
+    const refreshBtn = document.getElementById('refreshBtn');
+    const refreshTime = document.getElementById('refreshTime');
+    let refreshCounter = 0;
+
+    function updateRefreshLabel() {
+      if (refreshCounter === 0) refreshTime.textContent = 'just now';
+      else if (refreshCounter === 1) refreshTime.textContent = '30s ago';
+      else refreshTime.textContent = `${refreshCounter * 30}s ago`;
+    }
+
+    refreshBtn.addEventListener('click', () => {
+      refreshCounter = 0;
+      updateRefreshLabel();
+      refreshBtn.textContent = 'Intelligence synced';
+      setTimeout(() => { refreshBtn.textContent = 'Refresh intelligence'; }, 1200);
+      jitterMetrics();
+      renderAllCharts();
+    });
+
+    setInterval(() => {
+      refreshCounter += 1;
+      updateRefreshLabel();
+    }, 30000);
+
+    function jitterMetrics() {
+      const cards = document.querySelectorAll('.metric-value');
+      cards.forEach((card, index) => {
+        if (index % 5 === 0 && card.textContent.includes('%')) return;
+        card.style.transform = 'translateY(-1px)';
+        setTimeout(() => { card.style.transform = 'translateY(0)'; }, 220);
+      });
+    }
+
+    const leadSearch = document.getElementById('leadSearch');
+    const leadTableBody = document.getElementById('leadTableBody');
+    const leadCountBadge = document.getElementById('leadCountBadge');
+
+    function filterLeads() {
+      const query = (leadSearch.value || '').trim().toLowerCase();
+      const rows = Array.from(leadTableBody.querySelectorAll('tr'));
+      let visible = 0;
+      rows.forEach(row => {
+        const hay = row.dataset.search || row.textContent.toLowerCase();
+        const match = !query || hay.includes(query);
+        row.style.display = match ? '' : 'none';
+        if (match) visible += 1;
+      });
+      leadCountBadge.textContent = `${visible} visible`;
+    }
+
+    if (leadSearch) {
+      leadSearch.addEventListener('input', filterLeads);
+      filterLeads();
+    }
+
+    function setupCanvas(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const cssWidth = rect.width || canvas.width;
+      const cssHeight = (canvas.getAttribute('height') ? parseInt(canvas.getAttribute('height'), 10) : rect.height) || 300;
+      canvas.width = Math.round(cssWidth * dpr);
+      canvas.height = Math.round(cssHeight * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, width: cssWidth, height: cssHeight };
+    }
+
+    function roundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawTrendChart() {
+      const canvas = document.getElementById('revenueTrendChart');
+      if (!canvas) return;
+      const { ctx, width, height } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, width, height);
+
+      const pad = { top: 18, right: 18, bottom: 42, left: 52 };
+      const chartW = width - pad.left - pad.right;
+      const chartH = height - pad.top - pad.bottom;
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+      const influenced = [780, 910, 1040, 1260, 1380, 1510];
+      const closed = [260, 330, 410, 520, 610, 720];
+      const max = 1600;
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (chartH / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(width - pad.right, y);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '11px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      for (let i = 0; i <= 4; i++) {
+        const value = Math.round(max - (max / 4) * i);
+        const y = pad.top + (chartH / 4) * i + 4;
+        ctx.fillText(`$${value}k`, pad.left - 8, y);
+      }
+
+      const xStep = chartW / (months.length - 1);
+      ctx.textAlign = 'center';
+      months.forEach((m, i) => {
+        const x = pad.left + i * xStep;
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText(m, x, height - 16);
+      });
+
+      function plotLine(values, color, fill) {
+        ctx.beginPath();
+        values.forEach((v, i) => {
+          const x = pad.left + i * xStep;
+          const y = pad.top + chartH - (v / max) * chartH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        if (fill) {
+          ctx.lineTo(pad.left + (values.length - 1) * xStep, pad.top + chartH);
+          ctx.lineTo(pad.left, pad.top + chartH);
+          ctx.closePath();
+          const gradient = ctx.createLinearGradient(0, pad.top, 0, pad.top + chartH);
+          gradient.addColorStop(0, 'rgba(14,165,233,0.22)');
+          gradient.addColorStop(1, 'rgba(14,165,233,0.02)');
+          ctx.fillStyle = gradient;
+          ctx.fill();
+        }
+
+        values.forEach((v, i) => {
+          const x = pad.left + i * xStep;
+          const y = pad.top + chartH - (v / max) * chartH;
+          ctx.beginPath();
+          ctx.fillStyle = color;
+          ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      plotLine(influenced, '#0EA5E9', true);
+      plotLine(closed, '#10B981', false);
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '12px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('Influenced revenue', pad.left, 14);
+      ctx.fillStyle = '#10B981';
+      ctx.fillText('Closed-won', pad.left + 126, 14);
+    }
+
+    function drawDonutChart() {
+      const canvas = document.getElementById('revenueMixChart');
+      if (!canvas) return;
+      const { ctx, width, height } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, width, height);
+
+      const data = [34, 22, 18, 14, 12];
+      const labels = ['Infrastructure', 'DeFi', 'Wallets', 'Trading', 'AI Agents'];
+      const colors = ['#0EA5E9', '#10B981', '#3B82F6', '#F59E0B', '#EF4444'];
+      const total = data.reduce((a, b) => a + b, 0);
+      const cx = width * 0.38;
+      const cy = height * 0.47;
+      const radius = Math.min(width, height) * 0.28;
+      const inner = radius * 0.58;
+      let start = -Math.PI / 2;
+
+      data.forEach((val, i) => {
+        const angle = (val / total) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, start + angle);
+        ctx.closePath();
+        ctx.fillStyle = colors[i];
+        ctx.fill();
+        start += angle;
+      });
+
+      ctx.beginPath();
+      ctx.fillStyle = '#0c1017';
+      ctx.arc(cx, cy, inner, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.textAlign = 'center';
+      ctx.font = '700 24px Inter, sans-serif';
+      ctx.fillText('$12.4M', cx, cy - 4);
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '12px Inter, sans-serif';
+      ctx.fillText('active pipeline', cx, cy + 18);
+
+      labels.forEach((label, i) => {
+        const x = width * 0.72;
+        const y = 64 + i * 48;
+        ctx.fillStyle = colors[i];
+        roundedRect(ctx, x - 18, y - 10, 12, 12, 4);
+        ctx.fill();
+        ctx.fillStyle = '#F8FAFC';
+        ctx.textAlign = 'left';
+        ctx.font = '12px Inter, sans-serif';
+        ctx.fillText(label, x, y);
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText(`${data[i]}%`, x, y + 16);
+      });
+    }
+
+    function drawFunnelChart() {
+      const canvas = document.getElementById('funnelChart');
+      if (!canvas) return;
+      const { ctx, width, height } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, width, height);
+
+      const stages = [
+        { label: 'Leads', value: 286, color: 'rgba(14,165,233,0.95)' },
+        { label: 'Qualified', value: 109, color: 'rgba(14,165,233,0.82)' },
+        { label: 'Proposal', value: 29, color: 'rgba(14,165,233,0.70)' },
+        { label: 'Contract', value: 13, color: 'rgba(14,165,233,0.58)' },
+        { label: 'Won', value: 11, color: 'rgba(16,185,129,0.90)' }
+      ];
+
+      const maxVal = stages[0].value;
+      const barHeight = 34;
+      const gap = 18;
+      const left = 30;
+      const maxWidth = width - 160;
+
+      stages.forEach((stage, i) => {
+        const y = 24 + i * (barHeight + gap);
+        const barW = Math.max(92, (stage.value / maxVal) * maxWidth);
+        roundedRect(ctx, left, y, barW, barHeight, 10);
+        ctx.fillStyle = stage.color;
+        ctx.fill();
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '600 13px Inter, sans-serif';
+        ctx.fillText(stage.label, left + 14, y + 22);
+        ctx.textAlign = 'right';
+        ctx.fillText(String(stage.value), left + barW - 14, y + 22);
+        ctx.textAlign = 'left';
+      });
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '12px Inter, sans-serif';
+      ctx.fillText('Lead-to-win conversion: 12.8% | Proposal-to-close: 44%', 30, height - 18);
+    }
+
+    let chartFrame = null;
+    function renderAllCharts() {
+      if (chartFrame) cancelAnimationFrame(chartFrame);
+      chartFrame = requestAnimationFrame(() => {
+        drawTrendChart();
+        drawDonutChart();
+        drawFunnelChart();
+      });
+    }
+
+    window.addEventListener('resize', renderAllCharts);
+    renderAllCharts();
+  </script>
+</body>
+</html>
